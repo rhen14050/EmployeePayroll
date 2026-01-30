@@ -1,0 +1,229 @@
+@{
+    ViewData["Title"] = "Employees List";
+}
+
+
+<h2>Employees</h2>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span></span> <!-- empty span to push button right -->
+        <button id="addEmployeeBtn" class="btn btn-success">Add Employee</button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover table-bordered" id="employeesTable">
+            <thead class="table-dark">
+                <tr>
+                    <th style="text-align: center;">Employee Number</th>
+                    <th style="text-align: center;">Last Name</th>
+                    <th style="text-align: center;">First Name</th>
+                    <th style="text-align: center;">Middle Name</th>
+                    <th style="text-align: center;">Birthday</th>
+                    <th style="text-align: center;">Daily Rate</th>
+                    <th style="text-align: center;">Working Days</th>
+                    <th style="text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Data will be injected by jQuery -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="addEmployee" tabindex="-1" aria-labelledby="modalLabel">
+  <div class="modal-dialog modal-md">
+    <div class="modal-content">
+      <form id="addEmployeeForm" action="/api/Employee" method="post">
+        @Html.AntiForgeryToken() <!-- CSRF Token -->
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalLabel"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+            <input type="hidden" id="employeeId" />
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text" id="inputGroup-sizing-sm">Employee Number:</span>
+                        <input type="text" id="employeeNumberId" name="employee_number" class="form-control" placeholder="auto generated" readonly>
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text" id="inputGroup-sizing-sm">Last Name:</span>
+                        <input type="text" id="lastNameId" name="last_name" class="form-control" autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text" id="inputGroup-sizing-sm">First Name:</span>
+                        <input type="text" id="firstNameId" name="first_name" class="form-control" autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text" id="inputGroup-sizing-sm">Middle Name:</span>
+                        <input type="text" id="middleNameId" name="middle_name" class="form-control" autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text" id="inputGroup-sizing-sm">Birthday:</span>
+                        <input type="date" id="birthdayId" name="birthday" class="form-control">
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text" id="inputGroup-sizing-sm">Daily Rate:</span>
+                        <input type="number" id="dailyRateId" name="daily_rate" class="form-control">
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text" id="inputGroup-sizing-sm">Working Days:</span>
+                        <input type="text" id="workingDaysId" name="working_days" class="form-control" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Compute Salary Modal -->
+<div class="modal fade" id="computeSalary" tabindex="-1" aria-labelledby="computeModalLabel">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="computeModalLabel">Compute Salary</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="calcEmpId" />
+                
+                <div class="row">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Employee Name:</label>
+                        <input type="text" id="empName" class="form-control form-control-sm" readonly>
+                    </div>
+
+                     <div class="mb-3">
+                        <label class="form-label fw-bold">Birthday:</label>
+                        <input type="text" id="empBirthday" class="form-control form-control-sm" readonly>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label">Start Date:</label>
+                        <input type="date" id="payPeriodFrom" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">End Date:</label>
+                        <input type="date" id="payPeriodTo" class="form-control form-control-sm">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-6">
+                        <label class="form-label">Daily Rate:</label>
+                        <div class="input-group input-group-sm mb-3">
+                            <span class="input-group-text">₱</span>
+                            <input type="number" id="calcDailyRate" class="form-control" readonly>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <label class="form-label">Working Day:</label>
+                        <input type="text" id="calcWorkingDay" class="form-control form-control-sm">
+                    </div>
+
+                    <div id="birthdayAlert" class="alert alert-info mt-3 d-none">
+                    @* 🎂 Birthday bonus applied! (Add 100% Daily Rate) *@
+                    </div>
+        
+                </div>
+
+                <hr>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Net Pay:</h5>
+                    <h4 id="calcTotalResult" class="text-success mb-0">₱ 0.00</h4>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" id="computePayroll" class="btn btn-primary">Process</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+@section Scripts {
+    <script src="~/js/Employee.js"></script>
+<script>
+$(document).ready(function() {
+    loadEmployees();
+
+    $(document).on('click', '#addEmployeeBtn', function() {
+        $('#employeeId').val(''); // CLEAR ID = ADD MODE
+        $('#addEmployeeForm')[0].reset();
+
+        $('.is-invalid').removeClass('is-invalid');
+        $('#modalLabel').text('Add Employee');
+
+        $('#addEmployee').modal('show');
+        
+    });
+
+    $('#addEmployeeForm').on('submit', function() {    
+       AddEmployee();
+    });
+
+    $(document).on('click', '.edit-btn', function() {
+        var empId = $(this).data('id');
+        UpdateEmployee(empId);
+    });
+
+    $(document).on('click', '.delete-btn', function() {
+        var empId = $(this).data('id');
+        DeleteEmployee(empId);
+    });
+
+    $(document).on('click', '.compute-btn', function (e) {
+        e.preventDefault();
+        var empId = $(this).data('id');
+        getEmployeeToComputeSalary(empId);
+    });
+
+    $(document).on('click', '#computePayroll', function() {
+      computeSalary();
+    });
+
+
+    $(".modal").on("hidden.bs.modal", function(){
+        resetModal();    
+    });
+
+
+});
+
+
+</script>
+}
+
+
